@@ -2,213 +2,198 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Copilote | L'Arme Secrète</title>
-    <meta name="theme-color" content="#09090b">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Élite Player | Crée ta carte Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #09090b; color: #f4f4f5; -webkit-tap-highlight-color: transparent; }
-        .glass-panel { background: rgba(24, 24, 27, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.05); }
-        .tab-btn { transition: all 0.3s ease; border-bottom: 2px solid transparent; }
-        .tab-active { border-bottom-color: #8b5cf6; color: #a78bfa; font-weight: 800; }
-        .tab-inactive { color: #71717a; }
-        /* Cacher la scrollbar pour un look plus propre */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Poppins:wght@400;600;800&display=swap');
+        
+        body { font-family: 'Poppins', sans-serif; background-color: #0f172a; color: white; }
+        
+        /* Design de la Carte Or */
+        .fut-card {
+            background: url('https://selar.co/assets/img/fut-gold.png') no-repeat center center;
+            background-size: contain;
+            width: 320px;
+            height: 480px;
+            position: relative;
+            margin: 0 auto;
+            color: #46390a; /* Couleur sombre dorée pour le texte */
+            font-family: 'Oswald', sans-serif;
+            transition: transform 0.3s ease;
+        }
+
+        .card-content {
+            position: absolute;
+            top: 55px;
+            left: 0;
+            right: 0;
+            padding: 20px;
+        }
+
+        .player-photo {
+            width: 180px;
+            height: 180px;
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            object-fit: cover;
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        }
+
+        .rating-box {
+            position: absolute;
+            top: 15px;
+            left: 35px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .stats-container {
+            position: absolute;
+            top: 245px;
+            left: 0;
+            right: 0;
+            width: 80%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 1.5px solid rgba(70, 57, 10, 0.3);
+            padding-top: 10px;
+        }
+
+        .stat-line { display: flex; gap: 8px; font-size: 1.2rem; font-weight: 700; }
+        .stat-label { font-weight: 400; opacity: 0.8; }
+
+        input { background: #1e293b; border: 1px solid #334155; color: white; padding: 8px; border-radius: 8px; width: 100%; outline: none; }
+        input:focus { border-color: #fbbf24; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-10">
+<body class="p-4 md:p-8">
 
-    <header class="p-5 border-b border-zinc-800 bg-zinc-900/50 sticky top-0 z-50 backdrop-blur-md flex justify-between items-center">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-violet-600/20 border border-violet-500/50 flex items-center justify-center text-violet-400">
-                <i class="fas fa-ghost"></i>
-            </div>
-            <h1 class="text-xl font-black tracking-tight">Copi<span class="text-violet-500">lote</span></h1>
-        </div>
-        <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 bg-zinc-800 px-3 py-1 rounded-full border border-zinc-700">
-            Mode Furtif
-        </div>
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-black text-yellow-500 tracking-tighter italic">ÉLITE PLAYER</h1>
+        <p class="text-gray-400">Génère ta carte de niveau professionnel et partage-la</p>
     </header>
 
-    <div class="flex px-4 pt-4 border-b border-zinc-800">
-        <button onclick="switchTab('style')" id="tab-style" class="flex-1 pb-3 text-sm tab-active uppercase tracking-wider">Polices Stylées</button>
-        <button onclick="switchTab('rizz')" id="tab-rizz" class="flex-1 pb-3 text-sm tab-inactive uppercase tracking-wider">Répartie & Approche</button>
-    </div>
-
-    <main class="flex-1 px-4 pt-6 max-w-md mx-auto w-full">
-
-        <div id="view-style" class="space-y-6">
-            <div class="space-y-2">
-                <label class="text-xs font-bold text-zinc-400 uppercase tracking-widest pl-1">Ton texte original :</label>
-                <textarea id="source-text" rows="3" placeholder="Tape ton message ici..." class="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-white focus:outline-none focus:border-violet-500 transition resize-none"></textarea>
-            </div>
-
-            <div class="space-y-3" id="fonts-container">
-                </div>
-        </div>
-
-        <div id="view-rizz" class="hidden space-y-6">
+    <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
+        
+        <div class="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 shadow-2xl">
+            <h2 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-edit text-yellow-500"></i> Configuration</h2>
             
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                <button onclick="filterRizz('tinder')" class="bg-violet-600 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">🔥 1er Message</button>
-                <button onclick="filterRizz('story')" class="bg-zinc-800 text-zinc-300 border border-zinc-700 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-zinc-700">📱 Rep Story</button>
-                <button onclick="filterRizz('relance')" class="bg-zinc-800 text-zinc-300 border border-zinc-700 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-zinc-700">⏳ Relance</button>
-                <button onclick="filterRizz('taquinerie')" class="bg-zinc-800 text-zinc-300 border border-zinc-700 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-zinc-700">😈 Taquinerie</button>
-                <button onclick="filterRizz('date')" class="bg-zinc-800 text-zinc-300 border border-zinc-700 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-zinc-700">📅 Fixer RDV</button>
-            </div>
-
-            <div id="rizz-container" class="space-y-4">
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase">Photo du Joueur</label>
+                        <input type="file" id="input-photo" accept="image/*" onchange="previewPhoto(event)" class="text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Nom</label>
+                        <input type="text" id="in-name" placeholder="Ex: ADAMA" oninput="sync()">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Position</label>
+                        <input type="text" id="in-pos" placeholder="BU" maxlength="3" oninput="sync()">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Note Globale</label>
+                        <input type="number" id="in-rat" value="88" oninput="sync()">
+                    </div>
                 </div>
-            
-            <div class="glass-panel rounded-2xl p-6 text-center border-violet-500/30 mt-8 relative overflow-hidden">
-                <div class="absolute inset-0 bg-violet-600/10"></div>
-                <h3 class="text-violet-400 font-black uppercase tracking-widest text-sm mb-2 relative z-10"><i class="fas fa-lock mr-1"></i> Pack Séducteur Pro</h3>
-                <p class="text-xs text-zinc-400 mb-4 relative z-10">Débloque les techniques de conclusion et les réponses psychologiques infaillibles.</p>
-                <button class="w-full bg-zinc-100 text-zinc-900 font-black py-3 rounded-xl text-sm hover:scale-[1.02] transition relative z-10">
-                    Débloquer (Bientôt)
-                </button>
+
+                <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800">
+                    <div><label class="text-[10px] font-bold text-gray-500">VIT</label><input type="number" id="in-vit" value="90" oninput="sync()"></div>
+                    <div><label class="text-[10px] font-bold text-gray-500">TIR</label><input type="number" id="in-tir" value="85" oninput="sync()"></div>
+                    <div><label class="text-[10px] font-bold text-gray-500">PAS</label><input type="number" id="in-pas" value="82" oninput="sync()"></div>
+                    <div><label class="text-[10px] font-bold text-gray-500">DRI</label><input type="number" id="in-dri" value="88" oninput="sync()"></div>
+                    <div><label class="text-[10px] font-bold text-gray-500">DEF</label><input type="number" id="in-def" value="45" oninput="sync()"></div>
+                    <div><label class="text-[10px] font-bold text-gray-500">PHY</label><input type="number" id="in-phy" value="78" oninput="sync()"></div>
+                </div>
             </div>
         </div>
 
-    </main>
+        <div class="flex flex-col items-center">
+            <div id="export-zone" class="p-4 bg-transparent">
+                <div class="fut-card">
+                    <img id="card-photo" src="https://via.placeholder.com/180?text=PHOTO" class="player-photo">
+                    
+                    <div class="card-content">
+                        <div class="rating-box">
+                            <div class="text-5xl font-bold" id="card-rat">88</div>
+                            <div class="text-2xl font-medium" id="card-pos">BU</div>
+                        </div>
 
-    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-violet-600 text-white px-6 py-3 rounded-full text-xs font-bold shadow-2xl translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 pointer-events-none">
-        <i class="fas fa-clipboard-check text-lg"></i> Copié dans le presse-papier !
+                        <div class="absolute top-[180px] left-0 right-0 text-center">
+                            <h3 class="text-2xl font-black uppercase tracking-tighter" id="card-name">ADAMA</h3>
+                        </div>
+
+                        <div class="stats-container">
+                            <div class="pl-4">
+                                <div class="stat-line"><span id="card-vit">90</span> <span class="stat-label">VIT</span></div>
+                                <div class="stat-line"><span id="card-tir">85</span> <span class="stat-label">TIR</span></div>
+                                <div class="stat-line"><span id="card-pas">82</span> <span class="stat-label">PAS</span></div>
+                            </div>
+                            <div class="pl-4">
+                                <div class="stat-line"><span id="card-dri">88</span> <span class="stat-label">DRI</span></div>
+                                <div class="stat-line"><span id="card-def">45</span> <span class="stat-label">DEF</span></div>
+                                <div class="stat-line"><span id="card-phy">78</span> <span class="stat-label">PHY</span></div>
+                            </div>
+                        </div>
+
+                        <div class="absolute top-[370px] left-0 right-0 text-center text-[10px] font-bold opacity-40 uppercase">
+                            Généré sur Elite-Player.app
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="saveImage()" class="mt-8 bg-gradient-to-r from-yellow-400 to-yellow-600 text-black font-black py-4 px-10 rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all">
+                <i class="fas fa-camera mr-2"></i> TÉLÉCHARGER L'IMAGE
+            </button>
+            <p id="status" class="mt-4 text-yellow-500 text-sm font-bold hidden">Préparation de l'image...</p>
+        </div>
     </div>
 
     <script>
-        // --- MOTEUR DE POLICES STYLÉES ---
-        const normal = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const fonts = [
-            { name: "Gras Élégant", chars: "𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭" },
-            { name: "Gothique Sombre", chars: "𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅" },
-            { name: "Machine à écrire", chars: "𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉" },
-            { name: "Bulles Mignonnes", chars: "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ" }
-        ];
-
-        const sourceInput = document.getElementById('source-text');
-        const fontsContainer = document.getElementById('fonts-container');
-
-        sourceInput.addEventListener('input', generateFonts);
-
-        function generateFonts() {
-            const text = sourceInput.value || "Exemple de texte";
-            fontsContainer.innerHTML = '';
-
-            fonts.forEach(font => {
-                let converted = '';
-                for (let i = 0; i < text.length; i++) {
-                    const char = text[i];
-                    // Gérer les caractères accentués pour éviter les bugs d'affichage
-                    let safeChar = char; 
-                    if (char === 'é' || char === 'è' || char === 'ê') safeChar = 'e';
-                    if (char === 'à' || char === 'â') safeChar = 'a';
-                    if (char === 'ç') safeChar = 'c';
-                    
-                    const newIndex = normal.indexOf(safeChar);
-                    converted += newIndex !== -1 ? Array.from(font.chars)[newIndex] : char;
-                }
-
-                const fontBlock = `
-                    <div class="glass-panel p-4 rounded-2xl flex justify-between items-center group active:scale-95 transition cursor-pointer" onclick="copyToClipboard('${converted.replace(/'/g, "\\'")}')">
-                        <div class="overflow-hidden pr-4">
-                            <p class="text-[10px] text-zinc-500 uppercase font-bold tracking-widest mb-1">${font.name}</p>
-                            <p class="text-white font-medium truncate">${converted}</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 group-hover:text-violet-400 group-hover:bg-violet-500/10 transition flex-shrink-0">
-                            <i class="fas fa-copy"></i>
-                        </div>
-                    </div>
-                `;
-                fontsContainer.innerHTML += fontBlock;
-            });
+        function sync() {
+            document.getElementById('card-name').innerText = document.getElementById('in-name').value || "JOUEUR";
+            document.getElementById('card-pos').innerText = document.getElementById('in-pos').value || "BU";
+            document.getElementById('card-rat').innerText = document.getElementById('in-rat').value;
+            document.getElementById('card-vit').innerText = document.getElementById('in-vit').value;
+            document.getElementById('card-tir').innerText = document.getElementById('in-tir').value;
+            document.getElementById('card-pas').innerText = document.getElementById('in-pas').value;
+            document.getElementById('card-dri').innerText = document.getElementById('in-dri').value;
+            document.getElementById('card-def').innerText = document.getElementById('in-def').value;
+            document.getElementById('card-phy').innerText = document.getElementById('in-phy').value;
         }
 
-        // --- MOTEUR DE RÉPARTIE (Base de données complète) ---
-        const rizzDatabase = [
-            // 🎯 Premier message (Tinder, Instagram, Numéro)
-            { cat: "tinder", context: "Briser la glace (Humour)", text: "On fait un deal : si tu perds au pierre-feuille-ciseaux, tu paies le premier verre. Si je perds... je paie le premier verre. 🤝" },
-            { cat: "tinder", context: "L'approche mystérieuse", text: "Tu as l'air dangereuse. Je devrais probablement fuir, mais j'aime le risque." },
-            { cat: "tinder", context: "Si elle a l'air sage sur sa photo", text: "Tu as l'air d'être la première de la classe, me dis pas que je me trompe ?" },
-            
-            // 📱 Réponse aux Stories (Validation sans être lourd)
-            { cat: "story", context: "Elle est très bien habillée", text: "On se calme avec le flow, tu vas faire planter mon application 🙄🔥" },
-            { cat: "story", context: "Elle poste au restaurant/café", text: "Si tu ne partages pas ça, c'est officiellement une déclaration de guerre." },
-            { cat: "story", context: "Elle poste une musique", text: "Validé à 100%. Ton goût musical vient de sauver ma journée." },
-            
-            // ⏳ Relance (Elle ignore ou met du temps à répondre)
-            { cat: "relance", context: "Vu sans réponse (détaché)", text: "J'espère que tu as une bonne excuse, genre tu as dû sauver le monde d'une invasion extraterrestre. 👽" },
-            { cat: "relance", context: "Silence de 24h", text: "Je sais que tu es en train de rédiger un roman de 800 pages pour me répondre, prends ton temps 📖✍️" },
-            { cat: "relance", context: "La relance auto-dérision", text: "C'est officiel, tu as le record du monde du temps de réponse. Tu gagnes une médaille en chocolat. 🥇" },
-
-            // 😈 Taquinerie (Créer de la tension, la faire réagir)
-            { cat: "taquinerie", context: "Quand elle dit non ou fait la difficile", text: "Tu es toujours aussi têtue ou c'est juste aujourd'hui pour m'embêter ?" },
-            { cat: "taquinerie", context: "Faux reproche (très efficace)", text: "Je pensais que tu étais sage... je me suis complètement trompé sur toi 😈" },
-            { cat: "taquinerie", context: "Inverser les rôles", text: "Arrête d'essayer de me draguer, on vient juste de se rencontrer." },
-
-            // 📅 Proposer un RDV (Closer sans pression)
-            { cat: "date", context: "Le faux débat", text: "J'ai une théorie très sérieuse à débattre avec toi. Autour d'un verre/café. Jeudi ou Vendredi ?" },
-            { cat: "date", context: "Direct et confiant", text: "Arrêtons de faire semblant qu'on ne veut pas se voir en vrai. Tu es libre quand cette semaine ?" },
-            { cat: "date", context: "Le pari (si elle a tort sur un sujet)", text: "Puisque tu as tort, tu me dois un café. Je suis dispo samedi. ☕" }
-        ];
-
-        function filterRizz(category) {
-            // Mise à jour des boutons
-            const buttons = document.querySelectorAll('#view-rizz button');
-            buttons.forEach(btn => {
-                if(btn.innerHTML.includes('Débloquer')) return; // Ignore le bouton VIP
-                btn.className = "bg-zinc-800 text-zinc-300 border border-zinc-700 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-zinc-700 transition";
-            });
-            event.currentTarget.className = "bg-violet-600 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap shadow-lg shadow-violet-600/30 transition";
-
-            // Affichage des phrases
-            const container = document.getElementById('rizz-container');
-            container.innerHTML = '';
-            
-            const filtered = rizzDatabase.filter(r => r.cat === category);
-            filtered.forEach(item => {
-                container.innerHTML += `
-                    <div class="glass-panel p-4 rounded-2xl relative group cursor-pointer active:scale-95 transition" onclick="copyToClipboard('${item.text.replace(/'/g, "\\'")}')">
-                        <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-500 group-hover:text-violet-400 group-hover:bg-violet-500/10 transition">
-                            <i class="fas fa-copy text-sm"></i>
-                        </div>
-                        <p class="text-[9px] text-violet-400 font-bold uppercase tracking-widest mb-2">${item.context}</p>
-                        <p class="text-white text-sm leading-relaxed pr-10">"${item.text}"</p>
-                    </div>
-                `;
-            });
-        }
-
-        // --- UTILITAIRES ---
-        function switchTab(tab) {
-            document.getElementById('tab-style').className = `flex-1 pb-3 text-sm uppercase tracking-wider ${tab === 'style' ? 'tab-active' : 'tab-inactive border-b border-transparent'}`;
-            document.getElementById('tab-rizz').className = `flex-1 pb-3 text-sm uppercase tracking-wider ${tab === 'rizz' ? 'tab-active' : 'tab-inactive border-b border-transparent'}`;
-            
-            document.getElementById('view-style').classList.toggle('hidden', tab !== 'style');
-            document.getElementById('view-rizz').classList.toggle('hidden', tab !== 'rizz');
-            
-            if(tab === 'rizz' && document.getElementById('rizz-container').innerHTML === '') {
-                // Simuler un clic sur le premier bouton pour charger la catégorie par défaut
-                document.querySelector('button[onclick="filterRizz(\\'tinder\\')"]').click();
+        function previewPhoto(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                document.getElementById('card-photo').src = reader.result;
             }
+            reader.readAsDataURL(event.target.files[0]);
         }
 
-        function copyToClipboard(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                const toast = document.getElementById('toast');
-                toast.style.transform = 'translate(-50%, 0)';
-                toast.style.opacity = '1';
-                setTimeout(() => {
-                    toast.style.transform = 'translate(-50%, 20px)';
-                    toast.style.opacity = '0';
-                }, 2000);
+        function saveImage() {
+            const status = document.getElementById('status');
+            status.classList.remove('hidden');
+            
+            html2canvas(document.querySelector("#export-zone"), {
+                useCORS: true,
+                scale: 3,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'MaCarteElite.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                status.classList.add('hidden');
             });
         }
-
-        // Initialisation
-        generateFonts();
     </script>
 </body>
 </html>
